@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>手のひら沖縄 - あなただけの運命診断</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 390px;
+            margin: 0 auto;
+            min-height: 100vh;
+            background: white;
+            position: relative;
+        }
+        
+        .screen {
+            display: none;
+            padding: 20px;
+            min-height: 100vh;
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        .screen.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .hero {
+            text-align: center;
+            padding: 40px 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            margin: -20px -20px 30px -20px;
+        }
+        
+        .hero h1 {
+            font-size: 2.2em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .hero p {
+            font-size: 1.1em;
+            opacity: 0.9;
+            margin-bottom: 30px;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 15px 30px;
+            background: linear-gradient(45deg, #ff6b6b, #feca57);
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 1.1em;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+            width: 100%;
+            max-width: 250px;
+            margin: 10px 0;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .camera-container {
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        #cameraPreview {
+            width: 100%;
+            max-width: 300px;
+            height: 300px;
+            border-radius: 15px;
+            object-fit: cover;
+            border: 3px solid #667eea;
+            margin-bottom: 20px;
+        }
+        
+        .guide-text {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 4px solid #667eea;
+        }
+        
+        .question-container {
+            margin: 30px 0;
+        }
+        
+        .question {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .question h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+        
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .option {
+            padding: 12px 20px;
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+        
+        .option:hover {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+        
+        .option.selected {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+        }
+        
+        .loading-spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .result-type {
+            text-align: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px 20px;
+            border-radius: 15px;
+            margin: 20px -20px;
+        }
+        
+        .result-type h2 {
+            font-size: 1.8em;
+            margin-bottom: 10px;
+        }
+        
+        .chart-container {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        
+        .chart-container h3 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+        
+        .goddess-container {
+            text-align: center;
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        
+        .goddess-image {
+            width: 100%;
+            max-width: 300px;
+            height: 400px;
+            object-fit: cover;
+            border-radius: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .goddess-fallback {
+            width: 100%;
+            max-width: 300px;
+            height: 400px;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 50%, #fecfef 100%);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4em;
+            margin: 0 auto 15px;
+        }
+        
+        .spots-section {
+            margin: 30px 0;
+        }
+        
+        .spots-section h2 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+        
+        .spot-card {
+            background: white;
+            border-radius: 15px;
+            margin: 20px 0;
+            overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        
+        .spot-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+        
+        .spot-fallback {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(135deg, #74b9ff 0%, #0984e3 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3em;
+            color: white;
+        }
+        
+        .spot-content {
+            padding: 15px;
+        }
+        
+        .spot-content h4 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        
+        .spot-content p {
+            font-size: 0.9em;
+            line-height: 1.5;
+            color: #666;
+        }
+        
+        .disclaimer {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            font-size: 0.85em;
+            color: #856404;
+            text-align: center;
+            border: 1px solid #ffeaa7;
+        }
+        
+        .back-btn {
+            background: #6c757d;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- TOP画面 -->
+        <div id="topScreen" class="screen active">
+            <div class="hero">
+                <h1>🌺 手のひら沖縄 🌺</h1>
+                <p>あなただけの運命診断</p>
+                <img src="assets/backgrounds/okinawa_beach.png" 
+                     alt="沖縄の美しいビーチ" 
+                     style="width:100%;max-width:350px;height:200px;object-fit:cover;border-radius:15px;margin:20px 0;"
+                     onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+                <div class="spot-fallback" style="display:none;margin:20px auto;max-width:350px;height:200px;">🏝️</div>
+                <button class="btn" onclick="startDiagnosis()">✨ 診断スタート ✨</button>
+            </div>
+            <div class="disclaimer">
+                ※占いは簡易診断です<br>
+                ※画像はイメージです
+            </div>
+        </div>
+
+        <!-- 手のひら撮影画面 -->
+        <div id="cameraScreen" class="screen">
+            <h2 style="text-align:center;color:#667eea;margin-bottom:20px;">🤚 手のひら撮影</h2>
+            <div class="guide-text">
+                <strong>簡易診断モード</strong><br>
+                手のひらを撮影後、3つの質問にお答えください
+            </div>
+            <div class="camera-container">
+                <video id="cameraPreview" autoplay playsinline></video>
+                <button class="btn" onclick="capturePhoto()">📸 撮影する</button>
+                <button class="btn" onclick="skipCamera()" style="background:#6c757d;margin-top:10px;">カメラをスキップ</button>
+            </div>
+        </div>
+
+        <!-- 質問画面 -->
+        <div id="questionScreen" class="screen">
+            <h2 style="text-align:center;color:#667eea;margin-bottom:30px;">📋 簡易診断質問</h2>
+            
+            <div class="question">
+                <h3>Q1. 手のひらの線ははっきりしている？</h3>
+                <div class="options">
+                    <div class="option" onclick="selectAnswer(0, 0)">✨ はっきりしている</div>
+                    <div class="option" onclick="selectAnswer(0, 1)">😊 普通</div>
+                    <div class="option" onclick="selectAnswer(0, 2)">💫 薄い</div>
+                </div>
+            </div>
+            
+            <div class="question">
+                <h3>Q2. 手のひらの感触は？</h3>
+                <div class="options">
+                    <div class="option" onclick="selectAnswer(1, 0)">🌸 柔らかい</div>
+                    <div class="option" onclick="selectAnswer(1, 1)">🤝 普通</div>
+                    <div class="option" onclick="selectAnswer(1, 2)">💪 硬い</div>
+                </div>
+            </div>
+            
+            <div class="question">
+                <h3>Q3. 今のあなたの気分は？</h3>
+                <div class="options">
+                    <div class="option" onclick="selectAnswer(2, 0)">🎉 ワクワク</div>
+                    <div class="option" onclick="selectAnswer(2, 1)">🧘 落ち着き</div>
+                    <div class="option" onclick="selectAnswer(2, 2)">⚡ 刺激が欲しい</div>
+                </div>
+            </div>
+            
+            <button class="btn" onclick="processAnswers()" id="processBtn" style="display:none;">🔮 診断開始</button>
+        </div>
+
+        <!-- ローディング画面 -->
+        <div id="loadingScreen" class="screen">
+            <div class="loading">
+                <div class="loading-spinner"></div>
+                <h3 style="color:#667eea;margin-bottom:20px;">🌺 あなた専用の沖縄の女神を召喚中… 🌺</h3>
+                <p>運命に合う場所を探索中…</p>
+            </div>
+        </div>
+
+        <!-- 結果画面 -->
+        <div id="resultScreen" class="screen">
+            <div class="result-type">
+                <h2 id="fortuneType">✨ あなたの運命タイプ ✨</h2>
+                <p id="fortuneDescription"></p>
+            </div>
+            
+            <div class="chart-container">
+                <h3>📊 あなたの運勢レーダーチャート</h3>
+                <canvas id="radarChart" width="300" height="300"></canvas>
+            </div>
+            
+            <div class="goddess-container">
+                <h3 style="color:#667eea;margin-bottom:15px;">🌺 あなたを導く沖縄の女神 🌺</h3>
+                <img id="goddessImage" class="goddess-image" src="" alt="沖縄の女神" 
+                     onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+                <div class="goddess-fallback" style="display:none;">👸</div>
+                <p id="goddessMessage"></p>
+                <div class="disclaimer">※画像はイメージです</div>
+            </div>
+            
+            <div class="spots-section">
+                <h2>🍽️ あなたにおすすめ - 食べる</h2>
+                <div id="eatSpots"></div>
+                
+                <h2>👀 あなたにおすすめ - 見る</h2>
+                <div id="seeSpots"></div>
+                
+                <h2>🎡 あなたにおすすめ - 遊ぶ</h2>
+                <div id="playSpots"></div>
+            </div>
+            
+            <button class="btn back-btn" onclick="restartDiagnosis()">🔄 もう一度診断する</button>
+        </div>
+    </div>
+
+    <script>
+        // データ定義
+        const fortuneTypes = {
+            0: { name: '🔥 太陽エネルギー型', emoji: '☀️', description: 'エネルギッシュで情熱的なあなた' },
+            1: { name: '🌿 癒し調和型', emoji: '🌸', description: '穏やかで癒しをもたらすあなた' },
+            2: { name: '⚡ 行動開拓型', emoji: '🚀', description: '行動力抜群の冒険家タイプ' },
+            3: { name: '🌙 神秘直感型', emoji: '🔮', description: '直感力に優れた神秘的なあなた' },
+            4: { name: '🌊 自由奔放型', emoji: '🌊', description: '自由を愛する海のようなあなた' },
+            5: { name: '🌺 情熱芸術型', emoji: '🎨', description: '芸術的センス溢れるクリエイター' },
+            6: { name: '💎 洗練優雅型', emoji: '👑', description: '洗練された美意識を持つあなた' },
+            7: { name: '🌅 希望未来型', emoji: '✨', description: '希望に満ちた明るい未来を描く' }
+        };
+        
+        const goddessMessages = {
+            0: 'あなたの情熱が沖縄の太陽のように輝き、周りを明るく照らします',
+            1: 'あなたの優しさが沖縄の風のように、人々の心を癒していきます',
+            2: 'あなたの行動力が新しい扉を開き、冒険の道へ導きます',
+            3: 'あなたの直感が神秘の島沖縄の秘められた力を呼び覚まします',
+            4: 'あなたの自由な心が沖縄の海のように、無限の可能性を秘めています',
+            5: 'あなたの創造性が沖縄の文化のように、美しい作品を生み出します',
+            6: 'あなたの品格が琉球王国の気品のように、周りを魅了します',
+            7: 'あなたの希望が沖縄の朝日のように、新しい未来を照らし出します'
+        };
+
+        // 観光地データ
+        const spots = {
+            eat: [
+                { name: '首里そば', area: '那覇市', category: '沖縄そば', description: '手打ち平打ち麺のコシと上品なスープが特徴の行列店', weights: [8,6,7,5,6,7,8,9] },
+                { name: 'すーまぬめぇ', area: '八重瀬町', category: '沖縄そば', description: '赤瓦古民家でスペシャル沖縄そばを堪能', weights: [7,8,9,7,6,8,6,8] },
+                { name: 'いち藤', area: '今帰仁村', category: '沖縄そば', description: '1日50食限定のおばぁの味を再現したトロトロ豚骨出汁', weights: [6,9,8,8,5,7,5,7] },
+                { name: '丸安そば', area: '那覇市', category: '沖縄そば', description: '1973年創業の老舗、照喜名ウェーブの独特縮れ麺', weights: [7,7,6,6,8,6,7,8] },
+                { name: '海洋食堂', area: '豊見城市', category: '定食', description: '全定食に沖縄そば付きのユニークスタイル', weights: [8,6,8,5,7,6,6,7] },
+                { name: 'とらや', area: '那覇市', category: '沖縄そば', description: '那覇空港近く、優しい鰹出汁の正統派', weights: [7,7,7,6,6,7,6,7] },
+                { name: 'じまんや', area: '那覇市', category: '沖縄料理', description: '築50年古民家でパイナップルポーク純の絶品トンテキ', weights: [9,5,7,6,6,8,8,8] },
+                { name: 'ゆうなんぎい', area: '那覇市', category: '沖縄料理', description: '創業50年以上、1時間で売り切れる日替わりランチ', weights: [6,8,8,7,8,7,5,6] },
+                { name: 'とぅばらーま', area: '那覇市', category: '居酒屋', description: '毎晩三線ライブで沖縄情緒たっぷり', weights: [7,6,9,8,5,9,7,7] },
+                { name: 'まーちぬ家', area: '那覇市', category: '居酒屋', description: 'アットホームな隠れ家で沖縄家庭料理', weights: [6,7,9,7,6,8,6,7] },
+                { name: '島のおそうざい さんかく家', area: '名護市', category: 'カフェ', description: '県産野菜のおそうざいランチと秘密基地的雑貨店', weights: [6,8,8,8,5,7,7,6] },
+                { name: 'ジャックステーキハウス', area: '那覇市', category: 'ステーキ', description: 'アメリカ統治時代の雰囲気残すボリューム満点ステーキ', weights: [9,4,6,5,6,6,7,8] },
+                { name: 'ステーキハウス88', area: '那覇市', category: 'ステーキ', description: '華やかなネオンが目印のリーズナブルステーキ', weights: [8,5,7,5,7,7,8,8] },
+                { name: 'ジョージレストラン', area: '那覇市', category: 'アメリカン', description: '老舗アメリカンレストラン、パリパリタコス名物', weights: [7,6,7,6,6,7,7,7] },
+                { name: 'やんばるレストラン58', area: '名護市', category: 'ステーキ', description: '約500g大迫力デカリブで大麦牛の旨味凝縮', weights: [9,4,6,5,5,6,7,8] },
+                { name: 'キングタコス金武本店', area: '金武町', category: 'タコライス', description: 'タコライス元祖、ボリューム満点インパクト抜群', weights: [8,5,7,6,6,7,8,9] },
+                { name: 'チャーリー多幸寿本店', area: '沖縄市', category: 'タコス', description: 'チャーリーライス発祥、まかない起源の名物', weights: [7,6,7,7,6,7,7,8] },
+                { name: 'Cafebar SEE THE SEA', area: '豊見城市', category: 'ヘルシー', description: '動物性食材不使用のヘルシータコライス', weights: [5,8,8,8,6,8,6,6] },
+                { name: '浜辺の茶屋', area: '南城市', category: 'カフェ', description: '崖に張り付く絶景カフェ、コバルトブルーの海一望', weights: [6,7,9,9,5,9,8,7] },
+                { name: 'Cafe薑黄花', area: '南城市', category: 'タイ料理', description: '海を見渡す高台でタイ政府公認本格タイ料理', weights: [7,6,8,8,6,8,8,7] },
+                { name: '茶処真壁ちなー', area: '糸満市', category: '古民家カフェ', description: '築100年古民家で海鮮あんかけ皿そば', weights: [6,8,9,8,6,8,7,7] },
+                { name: 'oHacorte港川本店', area: '浦添市', category: 'スイーツ', description: 'おしゃれ外人住宅街の人気フルーツタルト専門店', weights: [6,7,8,7,6,9,8,7] },
+                { name: '百年古家大家', area: '名護市', category: '古民家', description: '築120年古民家テーマパーク、あぐーしゃぶしゃぶ', weights: [7,6,8,9,5,8,8,8] },
+                { name: '道の駅許田', area: '名護市', category: '道の駅', description: '揚げたてサーターアンダギーと沖縄天ぷら絶品', weights: [7,7,7,6,7,7,7,8] },
+                { name: '道の駅いとまん', area: '糸満市', category: '海鮮', description: '鮮魚センターで買った魚介をその場で調理', weights: [8,6,7,6,6,7,7,8] },
+                { name: '産直市場おんな', area: '恩納村', category: '産直', description: '海沿いテラス席で海を眺めながら食事', weights: [7,7,8,7,6,8,7,7] },
+                { name: 'Cookhal', area: '名護市', category: '農家カフェ', description: 'なごアグリパーク内、県産野菜ランチプレート', weights: [6,8,8,7,6,7,6,6] },
+                { name: 'KOURI SHRIMP', area: '古宇利島', category: 'シーフード', description: '古宇利島ガーリックシュリンプ、3階テラス絶景', weights: [7,6,7,8,6,8,8,8] },
+                { name: 'WaGyu-Cafe KAPUKA', area: '北谷町', category: 'カフェ', description: '海を見渡す最高級国産牛とアボカドサラダボウル', weights: [8,6,8,8,6,8,9,8] },
+                { name: 'タコスカフェ タコロコ', area: '北谷町', category: 'メキシカン', description: 'アメリカンビレッジ内、本場メキシコ屋台味タコス', weights: [7,6,7,6,6,7,7,8] }
+            ],
+            see: [
+                { name: '沖縄美ら海水族館', area: '本部町', category: '水族館', description: '世界最大級ジンベエザメの黒潮の海大水槽が圧巻', weights: [7,8,9,8,6,8,7,9] },
+                { name: '古宇利島・古宇利大橋', area: '今帰仁村', category: '絶景', description: '1960m大橋で神の島へ、エメラルドグリーン絶景', weights: [8,7,9,9,6,9,8,9] },
+                { name: '古宇利オーシャンタワー', area: '今帰仁村', category: '展望台', description: '海抜82m展望タワーから古宇利ブルー一望', weights: [7,7,8,9,6,8,8,8] },
+                { name: '今帰仁城跡', area: '今帰仁村', category: '世界遺産', description: '世界遺産、春は桜名所でライトアップ開催', weights: [6,9,8,9,7,9,8,8] },
+                { name: '辺戸岬', area: '国頭村', category: '岬', description: '本島最北端、荒波迫力と与論島望める絶景', weights: [8,6,7,9,5,7,8,7] },
+                { name: '大石林山', area: '国頭村', category: '世界遺産', description: '世界自然遺産やんばる、熱帯カルスト地形と聖地', weights: [7,8,8,9,6,8,7,8] },
+                { name: '備瀬のフクギ並木', area: '本部町', category: '自然', description: '美ら海近くフクギ生垣のノスタルジック散策路', weights: [6,8,9,8,6,9,7,7] },
+                { name: '瀬底島・瀬底大橋', area: '本部町', category: '離島', description: '2015年開通大橋、透明度抜群アンチ浜', weights: [7,7,8,8,6,8,8,8] },
+                { name: 'ネオパークオキナワ', area: '名護市', category: '動植物園', description: '南米・豪州・アフリカ鳥類放し飼い、フクロウふれあい', weights: [6,7,8,7,6,7,6,7] },
+                { name: 'ナゴパイナップルパーク', area: '名護市', category: 'テーマパーク', description: '自動運転カートでパイナップル畑見学とワイン試飲', weights: [6,6,7,6,6,7,7,7] },
+                { name: 'アメリカンビレッジ', area: '北谷町', category: 'ショッピング', description: '観覧車シンボル、ショッピング・グルメ・映画の夕日スポット', weights: [7,6,8,7,7,8,8,8] },
+                { name: '座喜味城跡', area: '読谷村', category: '世界遺産', description: '世界遺産、美しいアーチ石垣と東シナ海展望', weights: [6,8,8,8,6,8,7,7] },
+                { name: 'やちむんの里', area: '読谷村', category: '工芸', description: '沖縄焼物やちむん窯元集積、ギャラリー巡りと陶芸体験', weights: [6,8,8,8,6,9,8,7] },
+                { name: '海中道路', area: 'うるま市', category: 'ドライブ', description: '4離島つなぐ全長4.7km絶景ドライブルート', weights: [8,6,7,8,6,7,7,8] },
+                { name: '勝連城跡', area: 'うるま市', category: '世界遺産', description: '世界遺産、太平洋望む美しい曲線石垣', weights: [7,8,8,8,6,8,8,8] },
+                { name: '浜比嘉島', area: 'うるま市', category: '離島', description: '海中道路から琉球神話聖地、パワースポット多数', weights: [6,8,9,9,6,9,7,8] },
+                { name: '道の駅かでな', area: '嘉手納町', category: '展望台', description: '嘉手納基地一望展望フロア、戦闘機離着陸間近', weights: [8,6,6,7,5,6,7,7] },
+                { name: '首里城公園', area: '那覇市', category: '世界遺産', description: '琉球王国象徴、復興中正殿と城壁・守礼門', weights: [7,9,8,9,7,9,8,9] },
+                { name: '国際通り', area: '那覇市', category: 'ストリート', description: '1.6kmメインストリート、土産店と飲食店活気', weights: [8,6,8,6,8,7,8,8] },
+                { name: '瀬長島ウミカジテラス', area: '豊見城市', category: 'リゾート', description: '空港近く白い階段状リゾート、飛行機と夕日', weights: [7,6,8,8,6,8,8,8] },
+                { name: 'おきなわワールド', area: '南城市', category: 'テーマパーク', description: '東洋一美しい玉泉洞、ハブ博物公園、琉球王国城下町', weights: [7,7,8,7,6,7,7,8] },
+                { name: '斎場御嶽', area: '南城市', category: '世界遺産', description: '世界遺産琉球最高聖地、久高島望む神聖パワースポット', weights: [6,9,9,9,6,9,8,8] },
+                { name: 'ガンガラーの谷', area: '南城市', category: '自然', description: '鍾乳洞崩壊谷のケイブカフェとガイドツアー大自然', weights: [6,8,8,9,6,8,7,7] },
+                { name: '平和祈念公園', area: '糸満市', category: '記念公園', description: '沖縄戦記憶伝える国立公園、平和の礎と資料館', weights: [5,9,8,8,7,8,6,7] },
+                { name: 'ひめゆりの塔', area: '糸満市', category: '慰霊', description: 'ひめゆり学徒隊の悲しい歴史を伝える資料館', weights: [5,9,8,8,7,8,6,7] },
+                { name: '豊崎美らSUNビーチ', area: '豊見城市', category: 'ビーチ', description: '空港近く人工ビーチ、飛行機見ながら海水浴', weights: [7,6,7,7,6,7,7,7] },
+                { name: '波上宮', area: '那覇市', category: '神社', description: '崖上琉球八社の一社、地元信仰集める波の上', weights: [6,8,8,8,6,8,7,7] },
+                { name: '第一牧志公設市場', area: '那覇市', category: '市場', description: '国際通り近く市民の台所、2階食堂で魚介調理', weights: [7,7,8,6,7,7,7,8] },
+                { name: '那覇市伝統工芸館', area: '那覇市', category: '工芸館', description: '琉球紅型・琉球ガラス・やちむん一堂展示販売', weights: [6,8,8,8,6,9,8,7] },
+                { name: '識名園', area: '那覇市', category: '世界遺産', description: '世界遺産琉球王家最大別邸、中国風アーチ橋美庭園', weights: [6,9,9,9,6,9,8,8] }
+            ],
+            play: [
+                { name: '青の洞窟ダイビング', area: '恩納村', category: 'マリン', description: '神秘的青い光の洞窟で熱帯魚と泳ぐ人気アクティビティ', weights: [9,6,8,9,5,8,9,9] },
+                { name: '水納島シュノーケル', area: '本部町', category: 'マリン', description: 'クロワッサンアイランド、透明度抜群海とサンゴ礁', weights: [8,6,8,8,6,8,8,9] },
+                { name: 'バナナボート', area: '古宇利島', category: 'マリン', description: '家族グループで盛り上がる定番マリンスポーツ', weights: [9,5,9,6,6,7,9,8] },
+                { name: 'パラセーリング', area: '北谷', category: 'マリン', description: '上空100mからエメラルドグリーン海と街並み一望', weights: [9,6,8,9,5,8,8,9] },
+                { name: 'SUP体験', area: '恩納村', category: 'マリン', description: '海上散歩、初心者OK、サンセット時はロマンチック', weights: [6,7,8,8,6,9,7,7] },
+                { name: 'シーカヤック', area: '北部', category: 'マリン', description: '海やマングローブを自分ペースで漕ぎ進み自然満喫', weights: [7,7,8,8,5,8,7,7] },
+                { name: 'フライボード', area: '中部', category: 'マリン', description: '水上で空を飛ぶような感覚の最新マリンスポーツ', weights: [9,5,7,7,5,7,9,8] },
+                { name: 'ウェイクボード', area: 'うるま市', category: 'マリン', description: 'ボート牽引で波に乗る爽快感抜群アクティビティ', weights: [9,5,7,7,5,7,9,8] },
+                { name: '体験ダイビング', area: '全域', category: 'マリン', description: 'ライセンス不要、インストラクターと海中世界探検', weights: [8,6,8,8,6,8,8,8] },
+                { name: 'シーサー作り体験', area: '読谷村', category: '工芸', description: '粘土から成形、世界に一つだけのオリジナルシーサー', weights: [6,8,8,7,6,9,7,7] },
+                { name: 'シーサー絵付け体験', area: '北部', category: '工芸', description: '素焼きシーサーに自由色付け、子どもから大人まで', weights: [6,7,8,7,6,8,6,7] },
+                { name: '琉球ガラス作り体験', area: '那覇', category: '工芸', description: 'サンドブラストや吹きガラスでオリジナル作品制作', weights: [7,8,8,8,6,9,7,7] },
+                { name: 'やちむん陶芸体験', area: '読谷村', category: '工芸', description: '電動ろくろや手びねりで沖縄伝統工芸やちむん体験', weights: [6,8,8,8,6,9,6,7] },
+                { name: '紅型染め体験', area: '那覇', category: '工芸', description: '琉球王国時代から続く伝統技法でハンカチやTシャツ染色', weights: [6,8,8,9,6,9,7,7] },
+                { name: 'とんぼ玉作り体験', area: 'うるま市', category: '工芸', description: 'バーナーでガラス溶かし小さなガラス玉、アクセサリー加工', weights: [6,7,8,7,6,8,7,7] },
+                { name: '沖縄民族衣装レンタル', area: '那覇', category: '文化', description: '華やか琉球王国衣装で首里城や美しい街並み記念撮影', weights: [6,7,9,8,6,9,8,7] },
+                { name: '三線体験', area: '那覇', category: '文化', description: '沖縄代表楽器三線の弾き方学習、一曲弾ける喜び', weights: [6,8,9,8,6,9,7,7] },
+                { name: 'サンセットクルーズ', area: '那覇', category: 'クルーズ', description: 'ヨットやクルーザーから夕日鑑賞、カップルにロマンチック', weights: [7,6,9,9,6,9,7,8] },
+                { name: 'エイサー体験', area: '各地', category: '文化', description: '沖縄伝統芸能エイサーを鑑賞・実際に踊って体験', weights: [8,7,9,7,6,8,8,8] },
+                { name: '農業体験', area: '北部', category: '体験', description: 'パイナップル・マンゴー・タンカンなど南国フルーツ収穫', weights: [6,7,8,7,6,7,6,7] },
+                { name: 'マングローブカヌー', area: '北部', category: 'ネイチャー', description: 'やんばるマングローブ林をカヌー探索、干満で異なる表情', weights: [7,7,8,8,6,8,7,8] },
+                { name: 'やんばるトレッキング', area: '国頭村', category: 'ネイチャー', description: '世界自然遺産の森で熱帯カルスト地形と固有種観察', weights: [8,8,7,8,5,7,8,8] },
+                { name: 'キャニオニング', area: 'やんばる', category: 'アドベンチャー', description: '滝つぼ飛び込み、自然ウォータースライダー本格派', weights: [9,5,7,7,5,6,9,8] },
+                { name: '鍾乳洞探検', area: '南部', category: 'ネイチャー', description: 'ガンガラーの谷神秘的鍾乳洞と亜熱帯森ガイドツアー', weights: [7,8,8,9,6,8,7,8] },
+                { name: '比地大滝トレッキング', area: '国頭村', category: 'ネイチャー', description: '本島最大滝まで遊歩道ハイキング、マイナスイオン満喫', weights: [7,7,8,8,6,8,7,7] },
+                { name: 'メガジップ', area: '恩納村', category: 'アドベンチャー', description: '全長300mジップライン滑走、リゾート上空風切って飛行', weights: [9,5,7,8,5,7,9,8] },
+                { name: 'パラグライダー', area: '南部', category: 'アドベンチャー', description: '係留式・タンデムフライトで空中散歩、海岸線鳥の気分', weights: [8,6,8,9,5,8,8,8] },
+                { name: 'セグウェイツアー', area: '南部', category: '体験', description: '二輪電動ビークルで園内コース巡る新体験', weights: [7,6,7,6,6,7,8,7] },
+                { name: '星空観測ツアー', area: '辺戸岬', category: 'ネイチャー', description: '街明かり少ないやんばるで満天星空を専門ガイド観察', weights: [6,8,9,9,5,9,6,7] },
+                { name: 'サイクリング', area: 'うるま市', category: '体験', description: 'レンタサイクルで海中道路渡り平安座・宮城・伊計島巡り', weights: [7,6,7,8,6,7,7,8] }
+            ]
+        };
+
+        // 状態管理
+        let currentScreen = 'topScreen';
+        let answers = [-1, -1, -1];
+        let cameraStream = null;
+        let currentFortuneType = 0;
+        let radarData = [];
+        
+        // 画面切り替え
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(screenId).classList.add('active');
+            currentScreen = screenId;
+        }
+        
+        // 診断開始
+        function startDiagnosis() {
+            showScreen('cameraScreen');
+            startCamera();
+        }
+        
+        // カメラ開始
+        async function startCamera() {
+            try {
+                const constraints = {
+                    video: { 
+                        facingMode: 'user',
+                        width: { ideal: 300 },
+                        height: { ideal: 300 }
+                    }
+                };
+                cameraStream = await navigator.mediaDevices.getUserMedia(constraints);
+                document.getElementById('cameraPreview').srcObject = cameraStream;
+            } catch (error) {
+                console.error('カメラエラー:', error);
+                alert('カメラが使用できません。スキップして質問に進みます。');
+                skipCamera();
+            }
+        }
+        
+        // 写真撮影
+        function capturePhoto() {
+            showScreen('questionScreen');
+            if (cameraStream) {
+                cameraStream.getTracks().forEach(track => track.stop());
+            }
+        }
+        
+        // カメラスキップ
+        function skipCamera() {
+            if (cameraStream) {
+                cameraStream.getTracks().forEach(track => track.stop());
+            }
+            showScreen('questionScreen');
+        }
+        
+        // 回答選択
+        function selectAnswer(questionIndex, answerIndex) {
+            answers[questionIndex] = answerIndex;
+            
+            // 選択状態の更新
+            const questionContainers = document.querySelectorAll('.question');
+            const options = questionContainers[questionIndex].querySelectorAll('.option');
+            
+            options.forEach((option, index) => {
+                if (index === answerIndex) {
+                    option.classList.add('selected');
+                } else {
+                    option.classList.remove('selected');
+                }
+            });
+            
+            // 全て回答済みの場合、診断ボタンを表示
+            if (answers.every(answer => answer !== -1)) {
+                document.getElementById('processBtn').style.display = 'block';
+            }
+        }
+        
+        // 回答処理
+        function processAnswers() {
+            showScreen('loadingScreen');
+            
+            setTimeout(() => {
+                calculateFortune();
+                generateResults();
+                showScreen('resultScreen');
+            }, 3000);
+        }
+        
+        // 運勢計算
+        function calculateFortune() {
+            // 簡易ロジックで運勢タイプを決定
+            const [q1, q2, q3] = answers;
+            
+            if (q3 === 0 && q1 === 0) currentFortuneType = 0; // 太陽エネルギー型
+            else if (q3 === 1 && q2 === 0) currentFortuneType = 1; // 癒し調和型
+            else if (q3 === 2 && q2 === 2) currentFortuneType = 2; // 行動開拓型
+            else if (q1 === 2) currentFortuneType = 3; // 神秘直感型
+            else if (q2 === 0 && q3 !== 1) currentFortuneType = 4; // 自由奔放型
+            else if (q1 === 0 && q3 === 1) currentFortuneType = 5; // 情熱芸術型
+            else if (q1 === 1 && q2 === 1) currentFortuneType = 6; // 洗練優雅型
+            else currentFortuneType = 7; // 希望未来型
+            
+            // レーダーデータ生成（疑似）
+            const baseScores = [70, 60, 65, 55, 50, 60, 70];
+            radarData = baseScores.map((score, index) => {
+                let modifier = 0;
+                if (index === currentFortuneType) modifier = 25;
+                else if (Math.random() > 0.5) modifier = Math.random() * 20 - 10;
+                return Math.max(20, Math.min(100, score + modifier));
+            });
+        }
+        
+        // 結果生成
+        function generateResults() {
+            // タイプ情報設定
+            const type = fortuneTypes[currentFortuneType];
+            document.getElementById('fortuneType').textContent = type.name;
+            document.getElementById('fortuneDescription').textContent = type.description;
+            
+            // 女神画像とメッセージ
+            const goddessImg = document.getElementById('goddessImage');
+            goddessImg.src = `assets/goddess/goddess_${String(currentFortuneType + 1).padStart(2, '0')}.png`;
+            document.getElementById('goddessMessage').textContent = goddessMessages[currentFortuneType];
+            
+            // レーダーチャート作成
+            createRadarChart();
+            
+            // 観光スポット生成
+            generateSpots();
+        }
+        
+        // レーダーチャート作成
+        function createRadarChart() {
+            const ctx = document.getElementById('radarChart').getContext('2d');
+            
+            new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['生命力', '思考力', '感情力', '社交性', '金運', '恋愛傾向', '行動力'],
+                    datasets: [{
+                        label: 'あなたの運勢',
+                        data: radarData,
+                        backgroundColor: 'rgba(102, 126, 234, 0.2)',
+                        borderColor: 'rgba(102, 126, 234, 1)',
+                        borderWidth: 2,
+                        pointBackgroundColor: 'rgba(102, 126, 234, 1)',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: 'rgba(102, 126, 234, 1)'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        r: {
+                            min: 0,
+                            max: 100,
+                            ticks: {
+                                stepSize: 20
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        }
+        
+        // 観光スポット生成
+        function generateSpots() {
+            ['eat', 'see', 'play'].forEach(category => {
+                const container = document.getElementById(category + 'Spots');
+                container.innerHTML = '';
+                
+                // スコアでソートして上位3件を選択
+                const sortedSpots = spots[category]
+                    .map(spot => ({
+                        ...spot,
+                        score: spot.weights[currentFortuneType] + Math.random() * 5
+                    }))
+                    .sort((a, b) => b.score - a.score)
+                    .slice(0, 3);
+                
+                sortedSpots.forEach((spot, index) => {
+                    const spotCard = document.createElement('div');
+                    spotCard.className = 'spot-card';
+                    
+                    const categoryName = {
+                        eat: 'food',
+                        see: 'sightseeing', 
+                        play: 'activity'
+                    }[category];
+                    
+                    const spotEmojis = {
+                        eat: ['🍜', '🍖', '🍤', '🥭', '🌺'],
+                        see: ['🏯', '🌊', '🏝️', '🌸', '⛩️'],
+                        play: ['🏊', '🎨', '🚤', '🌟', '🎭']
+                    };
+                    
+                    const randomEmoji = spotEmojis[category][Math.floor(Math.random() * spotEmojis[category].length)];
+                    
+                    spotCard.innerHTML = `
+                        <img class="spot-image" 
+                             src="assets/spots/${categoryName}/${categoryName}_${String(index + 1).padStart(2, '0')}.png" 
+                             alt="${spot.name}" 
+                             onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+                        <div class="spot-fallback" style="display:none;">${randomEmoji}</div>
+                        <div class="spot-content">
+                            <h4>${spot.name}</h4>
+                            <p><strong>${spot.area}</strong> - ${spot.category}</p>
+                            <p>${spot.description}</p>
+                        </div>
+                    `;
+                    
+                    container.appendChild(spotCard);
+                });
+            });
+        }
+        
+        // 診断リスタート
+        function restartDiagnosis() {
+            // 状態リセット
+            answers = [-1, -1, -1];
+            currentFortuneType = 0;
+            radarData = [];
+            
+            // 選択状態クリア
+            document.querySelectorAll('.option').forEach(option => {
+                option.classList.remove('selected');
+            });
+            
+            document.getElementById('processBtn').style.display = 'none';
+            
+            showScreen('topScreen');
+        }
+        
+        // ページ読み込み時の初期化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 初期画面表示
+            showScreen('topScreen');
+        });
+    </script>
+</body>
+</html>
